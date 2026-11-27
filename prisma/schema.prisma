@@ -1,0 +1,136 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  PATIENT
+  DOCTOR
+  PHARMACY
+  LAB
+  ADMIN
+}
+
+enum InstitutionType {
+  HOSPITAL
+  PHARMACY
+  LAB
+}
+
+enum RecordType {
+  CONSULTATION
+  PRESCRIPTION
+  LAB_REPORT
+}
+
+enum ConsentStatus {
+  PENDING
+  APPROVED
+  REVOKED
+}
+
+model User {
+  id            String         @id @default(cuid())
+  name          String
+  email         String?        @unique
+  passwordHash  String?
+  role          Role
+  institutionId String?
+  institution   Institution?   @relation(fields: [institutionId], references: [id])
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  patientProfile PatientProfile?
+  doctorProfile  DoctorProfile?
+  createdRecords HealthRecord[]  @relation("RecordCreator")
+  auditLogs      AuditLog[]      @relation("AuditActor")
+}
+
+model PatientProfile {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  abhaNumber  String   @unique
+  abhaAddress String   @unique
+  dob         DateTime
+  gender      String
+  bloodGroup  String
+
+  records   HealthRecord[]
+  consents  Consent[]
+  auditLogs AuditLog[]     @relation("AuditTargetPatient")
+}
+
+model DoctorProfile {
+  id             String      @id @default(cuid())
+  userId         String      @unique
+  user           User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  registrationNo String      @unique
+  specialization String
+  institutionId  String
+  institution    Institution @relation(fields: [institutionId], references: [id])
+
+  consents Consent[]
+}
+
+model Institution {
+  id   String          @id @default(cuid())
+  name String
+  type InstitutionType
+  city String
+
+  doctors DoctorProfile[]
+  staff   User[]
+  records HealthRecord[]
+}
+
+model HealthRecord {
+  id            String         @id @default(cuid())
+  patientId     String
+  patient       PatientProfile @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  institutionId String
+  institution   Institution    @relation(fields: [institutionId], references: [id])
+  createdById   String
+  createdBy     User           @relation("RecordCreator", fields: [createdById], references: [id])
+  type          RecordType
+  title         String
+  summary       String
+  fileUrl       String?
+  dispensedAt   DateTime?
+  dispensedById String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @default(now()) @updatedAt
+
+  @@index([patientId, createdAt])
+}
+
+model Consent {
+  id        String         @id @default(cuid())
+  patientId String
+  patient   PatientProfile @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  doctorId  String
+  doctor    DoctorProfile  @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  status    ConsentStatus  @default(PENDING)
+  expiresAt DateTime
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  @@unique([patientId, doctorId])
+}
+
+model AuditLog {
+  id              String          @id @default(cuid())
+  actorId         String
+  actor           User            @relation("AuditActor", fields: [actorId], references: [id], onDelete: Cascade)
+  action          String
+  targetPatientId String?
+  targetPatient   PatientProfile? @relation("AuditTargetPatient", fields: [targetPatientId], references: [id], onDelete: SetNull)
+  createdAt       DateTime        @default(now())
+
+  @@index([actorId, createdAt])
+}

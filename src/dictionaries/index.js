@@ -1,0 +1,46 @@
+export const dictionaries = {
+  en: {
+    heroBadge: "Ayushman Bharat Digital Mission (ABDM) Ready",
+    heroTitle: "One Nation One Health Record",
+    heroSubtitle: "A unified, consent-first health record portal connecting patients, hospitals, pharmacies, and diagnostic laboratories through verified ABHA identities.",
+    signInBtn: "Sign In to Portal",
+    institutionsBtn: "View Participating Facilities",
+    ecosystemTitle: "Role-Based Healthcare Ecosystem",
+    ecosystemSubtitle: "Every participant accesses only the data and actions permitted by RBAC policy and active patient consent.",
+    patientTitle: "Patient (ABHA)",
+    patientDesc: "Log in with your 14-digit ABHA number to view longitudinal health records and manage doctor consents.",
+    doctorTitle: "Doctor",
+    doctorDesc: "Access patient consultations, prescriptions, and lab reports strictly when an approved, unexpired consent exists.",
+    pharmacyTitle: "Pharmacy",
+    pharmacyDesc: "Dispense medications and record verified prescription entries linked to the patient's ABHA profile.",
+    labTitle: "Diagnostics Lab",
+    labDesc: "Publish diagnostic lab reports directly to the patient's unified health locker.",
+    adminTitle: "Platform Admin",
+    adminDesc: "Monitor participating institutions, user accounts, and immutable platform audit logs.",
+    langSwitch: "हिन्दी में देखें (Switch to Hindi)",
+  },
+  hi: {
+    heroBadge: "आयुष्मान भारत डिजिटल मिशन (ABDM) समर्थित",
+    heroTitle: "एक राष्ट्र, एक स्वास्थ्य रिकॉर्ड – आभा मंच",
+    heroSubtitle: "एक एकीकृत, सहमति-आधारित स्वास्थ्य रिकॉर्ड पोर्टल जो सत्यापित आभा (ABHA) पहचान के माध्यम से नागरिकों, डॉक्टरों, अस्पतालों, फार्मेसियों और पैथोलॉजी लैब को जोड़ता है।",
+    signInBtn: "पोर्टल में लॉगिन करें",
+    institutionsBtn: "संबद्ध संस्थान देखें",
+    ecosystemTitle: "भूमिका-आधारित स्वास्थ्य सेवा पारिस्थितिकी तंत्र",
+    ecosystemSubtitle: "प्रत्येक प्रतिभागी केवल आरबीएसी (RBAC) नीति और सक्रिय रोगी सहमति द्वारा अनुमत डेटा और क्रियाओं तक पहुंचता है।",
+    patientTitle: "नागरिक / रोगी (आभा)",
+    patientDesc: "अपने 14-अंकों के आभा नंबर से लॉगिन करें, अपने संपूर्ण स्वास्थ्य रिकॉर्ड देखें और डॉक्टरों की सहमति प्रबंधित करें।",
+    doctorTitle: "पंजीकृत डॉक्टर",
+    doctorDesc: "रोगी के परामर्श, दवा के पर्चे और लैब रिपोर्ट केवल तभी देखें जब वैध, अनुमोदित सहमति उपलब्ध हो।",
+    pharmacyTitle: "फार्मेसी / दवा वितरण",
+    pharmacyDesc: "दवाएं वितरित करें और रोगी के आभा प्रोफाइल से जुड़े सत्यापित पर्चे दर्ज करें।",
+    labTitle: "डायग्नोस्टिक पैथोलॉजी लैब",
+    labDesc: "नागरिक के एकीकृत डिजिटल हेल्थ लॉकर में सीधे जांच और पैथोलॉजी रिपोर्ट अपलोड करें।",
+    adminTitle: "प्लेटफ़ॉर्म व्यवस्थापक",
+    adminDesc: "संबद्ध स्वास्थ्य संस्थानों, उपयोगकर्ता खातों और सुरक्षा ऑडिट लॉग की निगरानी करें।",
+    langSwitch: "View in English",
+  },
+};
+
+export function getDictionary(locale = "en") {
+  return dictionaries[locale] || dictionaries.en;
+}
