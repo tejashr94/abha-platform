@@ -1,53 +1,40 @@
 # Production Deployment Guide – ABHA Integrated Platform
 
-This document describes how to deploy the **One Nation One Health Record (ABHA)** application to production on **Vercel** or any cloud container environment.
+This document describes how the **One Nation One Health Record (ABHA)** application is connected to **Supabase PostgreSQL** and deployed to **Vercel**.
 
 ---
 
-## 1. Environment Variables Configuration
+## 1. Live Repository & Infrastructure
 
-Set these environment variables in your deployment dashboard (e.g. Vercel Project Settings &rarr; Environment Variables):
-
-| Variable Name | Environment | Description | Example Value |
-|---|---|---|---|
-| `DATABASE_URL` | Production | Connection string for your managed database | `postgresql://user:pass@ep-cool-db.us-east-2.aws.neon.tech/neondb?sslmode=require` |
-| `SESSION_SECRET` | Production | High-entropy 32+ byte string used for HMAC session cookie signing | `openssl rand -hex 32` |
-| `NEXT_PUBLIC_APP_URL` | Production | Canonical public URL used by metadata, sitemap, and robots.txt | `https://abha.gov.in` |
-| `NODE_ENV` | Production | Node runtime environment | `production` |
+- **GitHub Repository**: [https://github.com/tejashr94/abha-platform](https://github.com/tejashr94/abha-platform)
+- **Database**: Supabase Hosted PostgreSQL (`aws-0-ap-northeast-2.pooler.supabase.com`)
+- **Framework**: Next.js App Router (React 19, Tailwind CSS 4, TanStack Query, Zustand)
 
 ---
 
-## 2. Production Database Migration (SQLite &rarr; PostgreSQL / MySQL)
+## 2. Environment Variables for Vercel
 
-For local development, the application uses local file-based SQLite (`file:./dev.db`). For serverless and multi-instance cloud deployments (like Vercel, AWS ECS, or Google Cloud Run), switch the Prisma datasource to **PostgreSQL** (e.g., Neon, Supabase, AWS Aurora):
+When importing the project into Vercel, configure these environment variables in **Project Settings &rarr; Environment Variables**:
 
-### Step A: Update `prisma/schema.prisma`
-```prisma
-datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
-}
-```
+| Variable Name | Environment | Value |
+|---|---|---|
+| `DATABASE_URL` | Production / Preview / Dev | `postgresql://postgres.masfyklttzysnywrkjvv:Rai%4016185520@aws-0-ap-northeast-2.pooler.supabase.com:6543/postgres?pgbouncer=true` |
+| `DIRECT_URL` | Production / Preview / Dev | `postgresql://postgres.masfyklttzysnywrkjvv:Rai%4016185520@aws-0-ap-northeast-2.pooler.supabase.com:5432/postgres` |
+| `SESSION_SECRET` | Production / Preview / Dev | `abha-one-nation-one-health-record-secret-key-2026` |
+| `NEXT_PUBLIC_APP_URL` | Production / Preview / Dev | `https://abha-platform.vercel.app` |
 
-### Step B: Create PostgreSQL Migration
-```bash
-npx prisma migrate dev --name init_postgres
-```
-
-### Step C: Build Command for Vercel
-In `vercel.json` or your Vercel Project Build Command:
-```json
-{
-  "buildCommand": "npx prisma generate && next build"
-}
-```
+> **Note on Password Encoding**: The password `Rai@16185520` contains an `@` sign, so it is URL-encoded as `Rai%4016185520` in the PostgreSQL connection string.
 
 ---
 
-## 3. Deployment Steps to Vercel
+## 3. One-Click Vercel Deployment
 
-### Option 1: Git Integration (Recommended)
-1. Push this repository to GitHub/GitLab.
+Deploy directly by importing the GitHub repository:
+
+1. Open [Vercel Dashboard - Import Project](https://vercel.com/new).
+2. Select repository **`tejashr94/abha-platform`**.
+3. Under **Environment Variables**, paste the 4 variables listed above.
+4. Click **Deploy**. Vercel will run `postinstall: prisma generate` and `next build` automatically.
 2. In Vercel, click **Add New Project** &rarr; Select your repository.
 3. Configure the environment variables listed in Section 1.
 4. Click **Deploy**. Vercel will automatically run `npm install`, compile the App Router static/dynamic pages, and deploy to their global Edge network.
